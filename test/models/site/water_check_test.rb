@@ -7,13 +7,13 @@ class SiteWaterCheckTest < ActiveSupport::TestCase
     Rails.cache.delete(Site::WaterCheck::CACHE_KEY)
   end
 
-  test 'changing coordinates clears a mark set after the site was loaded' do
+  test 'changing coordinates preserves a mark set after the site was loaded' do
     site = create(:site, lat: 4, lng: 1)
     Site.find(site.id).update!(submerged: true)
 
     site.update!(lng: 2)
 
-    assert_not site.reload.submerged?
+    assert site.reload.submerged?
   end
 
   test 'a dry run leaves the previous report intact and stale findings are hidden' do

@@ -16,7 +16,7 @@ class SitesSubmersionTest < ActionDispatch::IntegrationTest
     Rails.cache.delete(Site::WaterCheck::CACHE_KEY)
   end
 
-  test 'an editor can mark a site as submerged until its coordinates change' do
+  test 'an editor can mark a site as submerged and keep the mark across coordinate edits' do
     editor = create(:user, :admin)
     sign_in editor
     get issues_sites_path(issue: :coordinates_in_water)
@@ -34,8 +34,13 @@ class SitesSubmersionTest < ActionDispatch::IntegrationTest
 
     patch @path, params: { site: { lng: '2', submerged: '1' } }
     assert_response :redirect
-    assert_not @site.reload.submerged?
+    assert @site.reload.submerged?
     publish_finding
+    assert_not Site.coordinates_in_water.exists?(@site.id)
+
+    patch @path, params: { site: { submerged: '0' } }
+    assert_response :redirect
+    assert_not @site.reload.submerged?
     assert Site.coordinates_in_water.exists?(@site.id)
   end
 

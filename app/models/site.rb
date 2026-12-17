@@ -67,7 +67,6 @@ class Site < ApplicationRecord
   include Duplicable
   potential_duplicates_on :name, :lat, :lng, :country_code
 
-  before_update :clear_submerged_after_coordinate_change
   after_save :merge_exact_duplicates
   validate :no_exact_duplicate, on: :create
 
@@ -215,15 +214,6 @@ class Site < ApplicationRecord
   end
 
   private
-
-  def clear_submerged_after_coordinate_change
-    return unless will_save_change_to_lat? || will_save_change_to_lng?
-    return if will_save_change_to_submerged?
-
-    # Write false even if this instance predates another editor's mark.
-    submerged_will_change!
-    self.submerged = false
-  end
 
   def water_finding_current?(findings)
     finding = findings&.[](id)
