@@ -2,6 +2,8 @@
 
 ## [1.3.1.9000] - unreleased
 
+- Show live results below the public search field as you type (#363).
+- Refresh the full results on the search page as you type (#362).
 - Flag site coordinates mapped in water for review and allow editors to mark
   submerged sites (#393).
 - Reduce image download sizes on the homepage and in articles by serving
